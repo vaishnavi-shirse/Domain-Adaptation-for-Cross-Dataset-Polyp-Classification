@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PolyScope | Cross-Dataset Polyp Classification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="PolyScope home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 2.5c5.25 0 9.5 4.25 9.5 9.5S17.25 21.5 12 21.5 2.5 17.25 2.5 12 6.75 2.5 12 2.5Z"/><path d="M8.2 12.1c1.7-3.6 5.7-5.2 8.4-3.5-1.7 3.6-5.7 5.2-8.4 3.5Z"/><circle cx="12" cy="12" r="1.7"/></svg></span>
+      <span>PolyScope</span>
+    </a>
+    <nav class="nav">
+      <a class="nav-item active" href="#overview" data-section="overview"><span class="nav-icon">⌂</span><span>Overview</span></a>
+      <a class="nav-item" href="#datasets" data-section="datasets"><span class="nav-icon">▦</span><span>Datasets</span></a>
+      <a class="nav-item" href="#performance" data-section="performance"><span class="nav-icon">↗</span><span>Performance</span></a>
+      <a class="nav-item" href="#method" data-section="method"><span class="nav-icon">◎</span><span>Methodology</span></a>
+      <a class="nav-item" href="#classifier" data-section="classifier"><span class="nav-icon">◇</span><span>Classifier</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="status-dot"></div>
+      <div><strong>Model ready</strong><small>Checkpoint loaded locally</small></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <button class="menu-button" id="menuButton" aria-label="Open menu">☰</button>
+      <div class="breadcrumb"><span>Research Dashboard</span><b>/</b><strong>Domain Adaptation</strong></div>
+      <a class="outline-button" href="#classifier">Try classifier <span>→</span></a>
+    </header>
+
+    <div class="content">
+      <section id="overview" class="section">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">CROSS-DATASET RESEARCH</div>
+            <h1>Polyp classification<br><em>across domains.</em></h1>
+            <p>Evaluate feature alignment and evolutionary optimization for robust colorectal polyp detection across changing imaging domains.</p>
+            <div class="hero-actions">
+              <a class="primary-button" href="#performance">View results <span>→</span></a>
+              <a class="text-button" href="#method">Explore methodology</a>
+            </div>
+          </div>
+          <div class="hero-visual" aria-label="Domain adaptation pipeline">
+            <div class="visual-grid"></div>
+            <div class="domain-node source">
+              <span class="node-label">SOURCE</span>
+              <div class="node-icon">KV</div>
+              <strong>Kvasir</strong>
+            </div>
+            <div class="flow-line"></div>
+            <div class="optimizer-node">
+              <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+              <span>PSO</span>
+            </div>
+            <div class="flow-line"></div>
+            <div class="domain-node target">
+              <span class="node-label">TARGET</span>
+              <div class="node-icon">PG</div>
+              <strong>PolypGen</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card accent">
+            <div class="metric-head"><span>Adapted AUC</span><span class="metric-badge">PSO</span></div>
+            <strong id="adaptedAuc">0.998</strong>
+            <small>Target test AUC</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-head"><span>Source-only AUC</span><span class="trend neutral">Baseline</span></div>
+            <strong id="baselineAuc">0.999</strong>
+            <small>Without alignment</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-head"><span>Adapted accuracy</span><span class="trend positive">↑ 0.4%</span></div>
+            <strong id="adaptedAcc">97.6%</strong>
+            <small>Mean across seeds</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-head"><span>Dataset pair</span><span class="trend neutral">1→1</span></div>
+            <strong>1 pair</strong>
+            <small>Kvasir → PolypGen</small>
+          </article>
+        </div>
+      </section>
+
+      <section id="datasets" class="section">
+        <div class="section-heading">
+          <div><span class="eyebrow">DATA COLLECTION</span><h2>Dataset domains</h2></div>
+          <p>Real endoscopic images reveal the shifts that domain adaptation must overcome.</p>
+        </div>
+        <div class="dataset-grid">
+          <article class="dataset-card">
+            <div class="dataset-image" id="kvasirImage"></div>
+            <div class="dataset-info"><div><span class="dataset-code">KV</span><h3>Kvasir</h3></div><strong>2,037</strong><small>images</small></div>
+          </article>
+          <article class="dataset-card">
+            <div class="dataset-image polypgen" id="polypgenImage"></div>
+            <div class="dataset-info"><div><span class="dataset-code coral">PG</span><h3>PolypGen</h3></div><strong>1,937</strong><small>images</small></div>
+          </article>
+          <article class="dataset-card inactive">
+            <div class="dataset-placeholder">SUN <span>+ PICCOLO</span></div>
+            <div class="dataset-info"><div><span class="dataset-code slate">SV</span><h3>Future domains</h3></div><small>Reserved for expansion</small></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="performance" class="section">
+        <div class="section-heading">
+          <div><span class="eyebrow">EVALUATION</span><h2>Baseline vs. adaptation</h2></div>
+          <div class="segmented" id="metricToggle">
+            <button class="active" data-metric="auc">AUC</button>
+            <button data-metric="acc">Accuracy</button>
+            <button data-metric="f1">F1 score</button>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-y"><span>1.00</span><span>0.75</span><span>0.50</span><span>0.25</span><span>0.00</span></div>
+          <div class="bar-chart" id="barChart"></div>
+        </div>
+      </section>
+
+      <section id="method" class="section">
+        <div class="section-heading">
+          <div><span class="eyebrow">PIPELINE</span><h2>Alignment framework</h2></div>
+          <p>CORAL covariance alignment, optimized by swarm search.</p>
+        </div>
+        <div class="pipeline">
+          <article><div class="step-number">01</div><div class="step-icon">▧</div><h3>Extract features</h3><p>Use a pretrained ResNet backbone to encode source and target images.</p></article>
+          <article><div class="step-number">02</div><div class="step-icon">≋</div><h3>Prepare representation</h3><p>Standardize, combine-domain PCA, and estimate source/target covariances.</p></article>
+          <article><div class="step-number">03</div><div class="step-icon">↻</div><h3>Align distributions</h3><p>CORAL aligns covariance structure while preserving class-discriminative features.</p></article>
+          <article><div class="step-number">04</div><div class="step-icon">✣</div><h3>Optimize parameters</h3><p>PSO searches alignment strength, ridge penalty, and classifier regularization.</p></article>
+        </div>
+      </section>
+
+      <section id="classifier" class="section">
+        <div class="section-heading">
+          <div><span class="eyebrow">LIVE INFERENCE</span><h2>Test an endoscopic image</h2></div>
+          <p>Upload a JPG or PNG to run it through the trained local checkpoint.</p>
+        </div>
+        <div class="classifier-card">
+          <div class="upload-area" id="uploadArea">
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp">
+            <div class="upload-icon">↑</div>
+            <h3>Drop an image here</h3>
+            <p>or <button id="browseButton" type="button">browse your files</button></p>
+          </div>
+          <div class="prediction-panel" id="predictionPanel">
+            <div class="empty-state"><span>◇</span><p>Prediction appears here</p></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

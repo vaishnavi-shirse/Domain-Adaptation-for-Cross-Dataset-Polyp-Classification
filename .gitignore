@@ -1,0 +1,13 @@
+﻿.venv/
+venv/
+__pycache__/
+data/
+raw/
+feats/
+features/
+labeled-images/
+*.zip
+*.npy
+*.pth
+.vscode/
+uploads/
