@@ -1,8 +1,12 @@
 from flask import Flask, jsonify, render_template, send_from_directory, request
 import csv
+from functools import lru_cache
 import glob
 import os
 import random
+import numpy as np
+
+from common import prepare, coral_fast, fit_clf
 
 app = Flask(__name__)
 
@@ -20,6 +24,44 @@ def read_results():
     with open(path, newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     return rows
+
+
+@lru_cache(maxsize=1)
+def load_inference_model():
+    source_x = np.load(os.path.join(BASE_DIR, "feats", "kvasir_X.npy"))
+    source_y = np.load(os.path.join(BASE_DIR, "feats", "kvasir_y.npy"))
+    target_x = np.load(os.path.join(BASE_DIR, "feats", "polypgen_X.npy"))
+    prepared = prepare(source_x, target_x)
+
+    params_path = os.path.join(BASE_DIR, "best_params.csv")
+    with open(params_path, newline="", encoding="utf-8") as handle:
+        params = next(
+            (row for row in csv.DictReader(handle)
+             if row["method"] == "5_coral_PSO" and row["seed"] == "0"),
+            None,
+        )
+    if params is None:
+        raise RuntimeError("PSO inference parameters are unavailable.")
+
+    classifier = fit_clf(
+        coral_fast(prepared, 10 ** float(params["log_lambda"]),
+                   float(params["alpha"])),
+        source_y,
+        float(params["log_C"]),
+    )
+    return prepared["scaler"], prepared["pca"], classifier
+
+
+@lru_cache(maxsize=1)
+def load_backbone():
+    import torch
+    import torch.nn as nn
+    from torchvision import models
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    backbone = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1)
+    backbone.fc = nn.Identity()
+    return backbone.to(device).eval(), device
 
 
 @app.route("/")
@@ -98,12 +140,9 @@ def predict():
         import torch
         import torch.nn as nn
         from PIL import Image
-        from torchvision import models, transforms
+        from torchvision import transforms
 
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        backbone = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V2)
-        backbone.fc = nn.Identity()
-        backbone = backbone.to(device).eval()
+        backbone, device = load_backbone()
 
         transform = transforms.Compose([
             transforms.Resize((224, 224)),
@@ -116,36 +155,9 @@ def predict():
         with torch.inference_mode():
             features = nn.functional.normalize(backbone(tensor).float(), p=2, dim=1)
 
-        checkpoint = os.path.join(BASE_DIR, "pso_coral_polyp_adapter.pth")
-        if not os.path.exists(checkpoint):
-            raise RuntimeError("The trained checkpoint is unavailable.")
-
-        class ResidualDANet(nn.Module):
-            def __init__(self, in_dim=2048, bottleneck=256):
-                super().__init__()
-                self.input_proj = nn.Linear(in_dim, bottleneck)
-                self.adapter = nn.Sequential(
-                    nn.BatchNorm1d(bottleneck),
-                    nn.ReLU(),
-                    nn.Dropout(0.3),
-                    nn.Linear(bottleneck, bottleneck),
-                    nn.BatchNorm1d(bottleneck),
-                )
-                self.classifier = nn.Linear(bottleneck, 2)
-
-            def forward(self, x):
-                h = self.input_proj(x)
-                z = torch.relu(h + 0.5 * self.adapter(h))
-                return z, self.classifier(z)
-
-        adapter = ResidualDANet().to(device)
-        state = torch.load(checkpoint, map_location=device, weights_only=False)
-        adapter.load_state_dict(state["model_state_dict"])
-        adapter.eval()
-
-        with torch.inference_mode():
-            _, logits = adapter(features)
-            probability = torch.softmax(logits, dim=1)[0, 1].item()
+        scaler, pca, classifier = load_inference_model()
+        features = pca.transform(scaler.transform(features.cpu().numpy()))
+        probability = classifier.predict_proba(features)[0, 1]
 
         predicted = "Polyp" if probability >= 0.5 else "Normal"
         return jsonify({

@@ -24,7 +24,7 @@
     </nav>
     <div class="sidebar-footer">
       <div class="status-dot"></div>
-      <div><strong>Model ready</strong><small>Checkpoint loaded locally</small></div>
+      <div><strong>Model ready</strong><small>Kvasir → PolypGen</small></div>
     </div>
   </aside>
 
@@ -92,6 +92,24 @@
         </div>
       </section>
 
+      <section id="classifier" class="section">
+        <div class="section-heading">
+          <div><span class="eyebrow">LIVE INFERENCE</span><h2>Test an endoscopic image</h2></div>
+          <p>Upload a JPG or PNG to predict Polyp or Normal.</p>
+        </div>
+        <div class="classifier-card">
+          <div class="upload-area" id="uploadArea">
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp">
+            <div class="upload-icon">↑</div>
+            <h3>Drop an image here</h3>
+            <p>or <button id="browseButton" type="button">browse your files</button></p>
+          </div>
+          <div class="prediction-panel" id="predictionPanel">
+            <div class="empty-state"><span>◇</span><p>Prediction appears here</p></div>
+          </div>
+        </div>
+      </section>
+
       <section id="datasets" class="section">
         <div class="section-heading">
           <div><span class="eyebrow">DATA COLLECTION</span><h2>Dataset domains</h2></div>
@@ -141,23 +159,6 @@
         </div>
       </section>
 
-      <section id="classifier" class="section">
-        <div class="section-heading">
-          <div><span class="eyebrow">LIVE INFERENCE</span><h2>Test an endoscopic image</h2></div>
-          <p>Upload a JPG or PNG to run it through the trained local checkpoint.</p>
-        </div>
-        <div class="classifier-card">
-          <div class="upload-area" id="uploadArea">
-            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp">
-            <div class="upload-icon">↑</div>
-            <h3>Drop an image here</h3>
-            <p>or <button id="browseButton" type="button">browse your files</button></p>
-          </div>
-          <div class="prediction-panel" id="predictionPanel">
-            <div class="empty-state"><span>◇</span><p>Prediction appears here</p></div>
-          </div>
-        </div>
-      </section>
     </div>
   </main>
   <script src="{{ url_for('static', filename='app.js') }}"></script>

@@ -98,10 +98,15 @@ async function predictFile(file) {
     const response = await fetch("/api/predict", {method:"POST", body:form});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Prediction failed");
+    const confidence = (data.confidence * 100).toFixed(1);
+    const polypProbability = (data.probability * 100).toFixed(1);
     panel.innerHTML = `
       <img class="prediction-image" src="${preview}" alt="Uploaded endoscopic image">
-      <div class="result-label"><strong>${data.prediction}</strong><span>${(data.confidence * 100).toFixed(1)}% confidence</span></div>
-      <div class="probability"><div style="width:${data.probability * 100}%"></div></div>`;
+      <div class="result-label"><strong>${data.prediction}</strong><span>${confidence}% confidence</span></div>
+      <p class="result-explanation">Confidence shows how strongly the model favors its answer. It can still be wrong.</p>
+      <div class="probability-heading"><span>Estimated chance of Polyp</span><strong>${polypProbability}%</strong></div>
+      <div class="probability" role="img" aria-label="Estimated chance of Polyp: ${polypProbability}%"><div style="width:${polypProbability}%"></div></div>
+      <p class="result-note">Model estimate only, not a medical diagnosis.</p>`;
   } catch (error) {
     panel.innerHTML = `<div class="error">${error.message}</div>`;
   }

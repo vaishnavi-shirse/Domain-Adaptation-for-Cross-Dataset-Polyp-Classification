@@ -45,7 +45,7 @@ def prepare(Xs, Xt, n_comp=128):
     Xs, Xt = pca.transform(Xs), pca.transform(Xt)
     ws, Vs = np.linalg.eigh(np.cov(Xs, rowvar=False))
     wt, Vt = np.linalg.eigh(np.cov(Xt, rowvar=False))
-    return dict(Xs=Xs, Xt=Xt,
+    return dict(Xs=Xs, Xt=Xt, scaler=sc, pca=pca,
                 ws=np.clip(ws, 0, None), Vs=Vs,
                 wt=np.clip(wt, 0, None), Vt=Vt,
                 mu_s=Xs.mean(0), mu_t=Xt.mean(0))
