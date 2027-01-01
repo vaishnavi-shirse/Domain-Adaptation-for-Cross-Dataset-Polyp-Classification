@@ -11,3 +11,5 @@ labeled-images/
 *.pth
 .vscode/
 uploads/
+.vscode/
+uploads/
